@@ -1,0 +1,1562 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IDF + Rational Formula Calculator | ภาคตะวันออกเฉียงเหนือ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-annotation@3.0.1/dist/chartjs-plugin-annotation.min.js"></script>
+<style>
+  :root {
+    --primary: #1F4E79;
+    --primary-light: #2E5B88;
+    --accent: #0ea5e9;
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --border: #cbd5e1;
+    --text: #1e293b;
+    --muted: #64748b;
+    --success: #059669;
+    --warning: #d97706;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Sarabun", "TH Sarabun New", Tahoma, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 15px;
+    line-height: 1.45;
+    min-height: 100vh;
+  }
+  .app-header {
+    background: linear-gradient(135deg, #0f2c4c 0%, var(--primary) 60%, #2E5B88 100%);
+    color: #fff;
+    padding: 14px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    box-shadow: 0 2px 12px rgba(15,44,76,0.35);
+  }
+  .app-header h1 {
+    font-size: 1.35rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+  }
+  .app-header .sub {
+    font-size: 0.9rem;
+    opacity: 0.88;
+    font-weight: 400;
+  }
+  .header-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 9px 16px;
+    border: none;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .btn-primary {
+    background: #fff;
+    color: var(--primary);
+  }
+  .btn-primary:hover { background: #e0f2fe; transform: translateY(-1px); }
+  .btn-export {
+    background: #10b981;
+    color: #fff;
+  }
+  .btn-export:hover { background: #059669; transform: translateY(-1px); }
+  .btn-secondary {
+    background: rgba(255,255,255,0.15);
+    color: #fff;
+    border: 1px solid rgba(255,255,255,0.35);
+  }
+  .btn-secondary:hover { background: rgba(255,255,255,0.25); }
+
+  .layout {
+    display: grid;
+    grid-template-columns: 340px 1fr;
+    gap: 18px;
+    padding: 18px;
+    max-width: 1480px;
+    margin: 0 auto;
+  }
+  @media (max-width: 980px) {
+    .layout { grid-template-columns: 1fr; }
+  }
+
+  .card {
+    background: var(--card);
+    border-radius: 12px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06), 0 4px 16px rgba(0,0,0,0.04);
+    border: 1px solid #e2e8f0;
+    overflow: hidden;
+  }
+  .card-head {
+    background: #f8fafc;
+    border-bottom: 1px solid #e2e8f0;
+    padding: 11px 16px;
+    font-weight: 700;
+    font-size: 1.02rem;
+    color: var(--primary);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .card-body { padding: 14px 16px; }
+
+  .form-group { margin-bottom: 12px; }
+  .form-group label {
+    display: block;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  select, input[type="number"], input[type="text"] {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 0.98rem;
+    background: #fff;
+    color: var(--text);
+    transition: border-color 0.15s;
+  }
+  select:focus, input:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(14,165,233,0.15);
+  }
+  input[readonly] {
+    background: #f1f5f9;
+    color: var(--primary);
+    font-weight: 600;
+    cursor: default;
+  }
+  .unit {
+    font-size: 0.82rem;
+    color: var(--muted);
+    margin-left: 4px;
+  }
+  .hint {
+    font-size: 0.8rem;
+    color: #94a3b8;
+    margin-top: 3px;
+  }
+
+  .c-box {
+    background: #f0f9ff;
+    border: 1px solid #bae6fd;
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin-top: 6px;
+  }
+  .c-box .c-val {
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: var(--primary);
+  }
+
+  .metric-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .metric {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 8px 10px;
+    text-align: center;
+  }
+  .metric .label { font-size: 0.78rem; color: var(--muted); }
+  .metric .value { font-size: 1.1rem; font-weight: 700; color: var(--primary); }
+
+  .results-area { display: flex; flex-direction: column; gap: 18px; }
+
+  table.data {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.92rem;
+  }
+  table.data th {
+    background: var(--primary);
+    color: #fff;
+    padding: 8px 6px;
+    font-weight: 600;
+    text-align: center;
+  }
+  table.data td {
+    padding: 6px 6px;
+    text-align: center;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  table.data tbody tr:nth-child(even) { background: #f8fafc; }
+  table.data tbody tr:hover { background: #e0f2fe; }
+  table.data td.rp { font-weight: 600; text-align: left; padding-left: 12px; }
+  table.data .q-val { font-weight: 700; color: var(--success); }
+
+  .chart-wrap {
+    position: relative;
+    height: 460px;
+    padding: 6px 8px 6px 4px;
+  }
+  .chart-ylabels {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 5;
+  }
+  .chart-ylabel {
+    position: absolute;
+    left: 6px;
+    transform: translateY(-50%);
+    font-size: 10px;
+    font-weight: 700;
+    padding: 1px 5px;
+    border-radius: 3px;
+    background: rgba(255,255,255,0.96);
+    border: 1px solid;
+    white-space: nowrap;
+    line-height: 1.2;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+  }
+
+  .footer-note {
+    text-align: center;
+    padding: 12px;
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+
+  /* ========== REPORT (print) ========== */
+  #report-root {
+    display: none;
+  }
+  @media print {
+    @page {
+      size: A4 portrait;
+      margin: 18mm 15mm 18mm 18mm;
+    }
+    @page landscape_page {
+      size: A4 landscape;
+      margin: 12mm 12mm 14mm 12mm;
+    }
+    body * { visibility: hidden; }
+    #report-root, #report-root * { visibility: visible; }
+    #report-root {
+      display: block !important;
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 100%;
+    }
+    .no-print { display: none !important; }
+    .rpt .landscape-page {
+      page: landscape_page;
+      page-break-before: always;
+      page-break-after: always;
+    }
+    .rpt .page-break { page-break-before: always; }
+    .rpt .chart-img {
+      width: 100%;
+      height: auto;
+      max-height: 170mm;
+      object-fit: contain;
+    }
+  }
+
+  /* Report styles — จัดให้ใกล้เคียง IDF_Report_A4.pdf จาก .py */
+  .rpt {
+    font-family: "Sarabun", "TH Sarabun New", Tahoma, sans-serif;
+    font-size: 16pt;
+    line-height: 1.28;
+    color: #1e293b;
+    max-width: 210mm;
+    margin: 0 auto;
+    padding: 10mm 12mm 14mm 14mm;
+  }
+  .rpt .doc-title {
+    text-align: center;
+    font-size: 20pt;
+    font-weight: 700;
+    color: #1F4E79;
+    margin-bottom: 2px;
+    line-height: 1.25;
+  }
+  .rpt .doc-subtitle {
+    text-align: center;
+    font-size: 15pt;
+    color: #334155;
+    margin-bottom: 8px;
+    line-height: 1.25;
+  }
+  .rpt h2 {
+    font-size: 16pt;
+    font-weight: 700;
+    color: #1F4E79;
+    border-bottom: 1.5px solid #1F4E79;
+    padding-bottom: 2px;
+    margin: 8px 0 6px 0;
+    line-height: 1.25;
+  }
+  .rpt h3 {
+    font-size: 15pt;
+    font-weight: 700;
+    color: #2E5B88;
+    margin: 8px 0 4px 0;
+    line-height: 1.25;
+  }
+  .rpt table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 8px;
+    font-size: 15pt;
+  }
+  .rpt th, .rpt td {
+    border: 1px solid #64748b;
+    padding: 3px 7px;
+    text-align: center;
+    vertical-align: middle;
+    line-height: 1.2;
+  }
+  .rpt .input-table th { background: #1F4E79; color: #fff; font-weight: 700; }
+  .rpt .input-table td { background: #FFF8E7; }
+  .rpt .input-table td:first-child { text-align: left; padding-left: 8px; width: 55%; }
+  .rpt .formula-box { border: 1px solid #94a3b8; background: #f8fafc; width: 100%; }
+  .rpt .formula-box td { border: none; text-align: left; padding: 2px 8px; line-height: 1.2; }
+  .rpt .formula-box tr.sep td { border-bottom: 1px solid #94a3b8; padding-bottom: 4px; }
+  .rpt .tc-table td { text-align: left; padding: 3px 8px; background: #FFFDF7; border: 1px solid #94a3b8; line-height: 1.2; }
+  .rpt .tc-table tr.highlight td { background: #FEF3C7; font-weight: 700; }
+  .rpt .detail-table th { background: #1F4E79; color: #fff; font-weight: 700; padding: 4px 6px; }
+  .rpt .detail-table td { padding: 3px 6px; }
+  .rpt .detail-table tbody tr:nth-child(even) td { background: #F0F5FA; }
+  .rpt .data-table th { background: #1F4E79; color: #fff; padding: 4px 5px; font-size: 14pt; }
+  .rpt .data-table td { padding: 3px 5px; font-size: 14pt; }
+  .rpt .data-table tbody tr:nth-child(even) td { background: #F0F5FA; }
+  .rpt .param-line { font-size: 15pt; margin: 4px 0 8px 0; }
+  .rpt .summary-block-table {
+    width: 96%;
+    border-collapse: collapse;
+    margin-bottom: 8px;
+    font-size: 15pt;
+    page-break-inside: avoid;
+  }
+  .rpt .summary-block-table td { border: none; padding: 2px 5px; line-height: 1.25; }
+  .rpt .summary-block-table td.col-label { text-align: left; width: 58%; }
+  .rpt .summary-block-table td.col-eq { text-align: left; width: 7%; }
+  .rpt .summary-block-table td.col-val { text-align: right; padding-right: 12px; width: 15%; font-weight: 600; }
+  .rpt .summary-block-table td.col-unit { text-align: left; width: 20%; }
+  .rpt .ref-table-caption { text-align: center; font-size: 16pt; font-weight: 700; color: #1F4E79; margin: 6px 0 8px 0; }
+  .rpt .ref-design-table th { background: #1F4E79; color: #fff; padding: 6px 10px; }
+  .rpt .ref-design-table td { padding: 6px 12px; line-height: 1.3; }
+  .rpt .ref-design-table tbody tr:nth-child(even) td { background: #F8FAFC; }
+  .rpt .ref-design-table td.col-rp { text-align: center; width: 22%; font-weight: 700; }
+  .rpt .ref-design-table td.col-structure { text-align: left; padding-left: 14px; }
+  .rpt .ref-table-source { text-align: center; font-size: 14pt; color: #334155; margin-top: 8px; }
+  .rpt .chart-img { width: 100%; max-height: 165mm; object-fit: contain; display: block; margin: 4px auto; }
+  .rpt .page-break { page-break-before: always; }
+  .rpt .doc-footer { display: none !important; }
+  .rpt .landscape-page h2 { margin-top: 0; }
+
+  /* Preview modal */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15,23,42,0.55);
+    z-index: 1000;
+    align-items: flex-start;
+    justify-content: center;
+    overflow-y: auto;
+    padding: 24px 12px;
+  }
+  .modal-overlay.show { display: flex; }
+  .modal-box {
+    background: #fff;
+    border-radius: 12px;
+    width: min(900px, 96vw);
+    max-height: 92vh;
+    overflow: auto;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.25);
+  }
+  .modal-head {
+    position: sticky;
+    top: 0;
+    background: #1F4E79;
+    color: #fff;
+    padding: 12px 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    z-index: 2;
+  }
+  .modal-head h3 { font-size: 1.1rem; }
+  .modal-body { padding: 0; }
+</style>
+</head>
+<body>
+
+<header class="app-header no-print">
+  <div>
+    <h1>IDF + Rational Formula Calculator</h1>
+    <div class="sub">ภาคตะวันออกเฉียงเหนือ | กรมชลประทาน (2544)</div>
+  </div>
+  <div class="header-actions">
+    <button class="btn btn-secondary" onclick="resetDefaults()">รีเซ็ตค่าเริ่มต้น</button>
+    <button class="btn btn-export" onclick="openReportPreview()">ส่งออกรายงาน PDF</button>
+  </div>
+</header>
+
+<main class="layout no-print">
+  <!-- LEFT: Inputs -->
+  <aside>
+    <div class="card">
+      <div class="card-head">1. ข้อมูลนำเข้า</div>
+      <div class="card-body">
+        <div class="form-group">
+          <label>จังหวัด / สถานี</label>
+          <select id="province" onchange="recalc()"></select>
+        </div>
+        <div class="form-group">
+          <label>Time / ระยะเวลาฝน <span class="unit">(ชม.)</span></label>
+          <input type="number" id="timeHr" min="0.25" max="24" step="0.01" value="1" readonly>
+          <div class="hint">ผูกกับค่า Tc อัตโนมัติ (คำนวณจาก L, S) · ช่วง 0.25 – 24 ชม.</div>
+        </div>
+
+        <div class="form-group">
+          <label>ลักษณะพื้นที่ (สำหรับค่า C)</label>
+          <select id="landType" onchange="updateC()"></select>
+        </div>
+        <div class="form-group">
+          <label>เกณฑ์ค่า C</label>
+          <select id="cMode" onchange="updateC()">
+            <option value="Mean">Mean</option>
+            <option value="Min">Min</option>
+            <option value="Max">Max</option>
+          </select>
+        </div>
+        <div class="c-box">
+          <div style="font-size:0.85rem;color:#64748b;">ช่วงอ้างอิง: <span id="cRange">0.20 – 0.30</span></div>
+          <div class="c-val">C = <span id="cDisplay">0.25</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:14px;">
+      <div class="card-head">2. พารามิเตอร์ Rational Formula</div>
+      <div class="card-body">
+        <div class="form-row">
+          <div class="form-group">
+            <label>L ความยาวลำน้ำ <span class="unit">(กม.)</span></label>
+            <input type="number" id="L" min="0.1" step="0.1" value="25" oninput="recalc()">
+          </div>
+          <div class="form-group">
+            <label>S ความลาดชัน (1 : x)</label>
+            <input type="number" id="S" min="1" step="1" value="1000" oninput="recalc()">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>A พื้นที่ลุ่มน้ำ <span class="unit">(ตร.กม.)</span></label>
+          <input type="number" id="A" min="0.1" step="0.1" value="85" oninput="recalc()">
+        </div>
+        <div class="metric-grid">
+          <div class="metric">
+            <div class="label">H (ม.)</div>
+            <div class="value" id="Hval">—</div>
+          </div>
+          <div class="metric">
+            <div class="label">Tc (ชม.)</div>
+            <div class="value" id="Tcval">—</div>
+          </div>
+        </div>
+        <div class="hint" style="margin-top:8px;">
+          H = 1000 × L × (1/S)<br>
+          Tc = (0.87 × L³ / H)<sup>0.385</sup>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- RIGHT: Results + Chart -->
+  <section class="results-area">
+    <div class="card">
+      <div class="card-head">3. ผลลัพธ์ Intensity และ ปริมาณน้ำนอง Q</div>
+      <div class="card-body" style="padding:0; overflow-x:auto;">
+        <table class="data" id="resultTable">
+          <thead>
+            <tr>
+              <th style="width:18%;">รอบปี</th>
+              <th>I (มม./ชม.)</th>
+              <th>Amount (มม.)</th>
+              <th>Q (ลบ.ม./วินาที)</th>
+            </tr>
+          </thead>
+          <tbody id="resultBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">4. กราฟ IDF Curve</div>
+      <div class="card-body">
+        <div class="chart-wrap">
+          <div class="chart-ylabels" id="chartYLabels"></div>
+          <canvas id="idfChart"></canvas>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="footer-note no-print">
+  อ้างอิงข้อมูลความเข้มฝน IDF ภาคตะวันออกเฉียงเหนือ กรมชลประทาน (2544) · สูตร Rational Formula · รายงานออกแบบตามสคริปต์ export_idf_report
+</div>
+
+<!-- Report Preview Modal -->
+<div class="modal-overlay no-print" id="reportModal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3>ตัวอย่างรายงาน — กดพิมพ์/บันทึกเป็น PDF</h3>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-export" onclick="window.print()">พิมพ์ / Save as PDF</button>
+        <button class="btn btn-secondary" onclick="closeReportPreview()">ปิด</button>
+      </div>
+    </div>
+    <div class="modal-body" id="reportPreviewBody"></div>
+  </div>
+</div>
+
+<!-- Hidden report container used for print -->
+<div id="report-root"></div>
+
+<script>
+/* ========== DATA ========== */
+const TIMES = [0.25, 0.5, 0.75, 1.0, 2.0, 3.0, 6.0, 12.0, 24.0];
+const RP_LABELS = ["2 yr", "5 yr", "10 yr", "25 yr", "50 yr", "100 yr", "200 yr", "500 yr", "1000 yr"];
+const RP_YEARS_TH = ["2 ปี", "5 ปี", "10 ปี", "25 ปี", "50 ปี", "100 ปี", "200 ปี", "500 ปี", "1000 ปี"];
+
+const ALL_DATA = {
+  "นครราชสีมา": [
+    [104.5, 136.5, 157.8, 184.5, 204.4, 224.1, 243.8, 269.7, 289.3],
+    [72.9, 98.3, 115.1, 136.4, 152.1, 167.7, 183.3, 203.9, 219.4],
+    [58.7, 78.1, 91.0, 107.2, 119.2, 131.1, 143.0, 158.7, 170.6],
+    [48.0, 64.3, 75.0, 88.5, 98.6, 108.6, 118.5, 131.6, 141.6],
+    [28.3, 36.9, 42.6, 49.8, 55.1, 60.5, 65.7, 72.7, 78.0],
+    [20.9, 27.1, 31.3, 36.5, 40.4, 44.2, 48.0, 53.1, 56.9],
+    [11.5, 15.3, 17.8, 20.9, 23.2, 25.5, 27.8, 30.9, 33.1],
+    [6.1, 8.2, 9.6, 11.3, 12.6, 13.9, 15.1, 16.8, 18.1],
+    [3.4, 4.4, 5.1, 6.0, 6.6, 7.2, 7.8, 8.7, 9.3]
+  ],
+  "บุรีรัมย์ (สตึก)": [
+    [102.9, 143.1, 169.7, 203.4, 228.3, 253.1, 277.8, 310.3, 334.9],
+    [76.4, 99.3, 114.4, 133.5, 147.7, 161.8, 175.8, 194.3, 208.3],
+    [60.1, 77.3, 88.7, 103.1, 113.8, 124.5, 135.0, 149.0, 159.5],
+    [49.0, 63.9, 73.8, 86.2, 95.4, 104.6, 113.7, 125.8, 134.9],
+    [31.0, 44.6, 53.6, 65.0, 73.4, 81.8, 90.1, 101.2, 109.5],
+    [22.4, 32.0, 38.4, 46.4, 52.4, 58.3, 64.2, 72.0, 77.8],
+    [13.0, 17.6, 20.7, 24.6, 27.5, 30.3, 33.2, 36.9, 39.8],
+    [7.0, 9.5, 11.1, 13.1, 14.6, 16.1, 17.6, 19.6, 21.1],
+    [4.2, 5.8, 6.9, 8.3, 9.3, 10.2, 11.2, 12.5, 13.5]
+  ],
+  "สุรินทร์": [
+    [103.8, 123.3, 136.3, 152.6, 164.7, 176.8, 188.8, 204.6, 216.5],
+    [72.6, 91.3, 103.7, 119.4, 131.0, 142.5, 154.0, 169.2, 180.6],
+    [53.9, 72.8, 85.3, 101.1, 112.8, 124.5, 136.1, 151.3, 162.9],
+    [52.9, 69.1, 79.9, 93.5, 103.6, 113.6, 123.6, 136.7, 146.7],
+    [31.6, 42.1, 49.1, 57.9, 64.4, 70.9, 77.3, 85.8, 92.2],
+    [21.8, 28.9, 33.6, 39.6, 44.0, 48.4, 52.8, 58.6, 63.0],
+    [11.5, 15.3, 17.7, 20.9, 23.2, 25.5, 27.8, 30.9, 33.2],
+    [6.3, 7.9, 9.0, 10.4, 11.4, 12.4, 13.4, 14.7, 15.7],
+    [3.4, 4.3, 4.9, 5.7, 6.2, 6.8, 7.3, 8.1, 8.6]
+  ],
+  "M.7 อุบลราชธานี": [
+    [110.3, 138.1, 156.5, 179.7, 197.0, 214.1, 231.2, 253.7, 270.7],
+    [76.7, 102.4, 119.4, 140.9, 156.9, 172.7, 188.5, 209.3, 225.0],
+    [62.5, 84.6, 99.2, 117.6, 131.3, 144.9, 158.5, 176.3, 189.8],
+    [52.8, 71.7, 84.2, 100.1, 111.8, 123.5, 135.1, 150.4, 162.0],
+    [32.2, 44.2, 52.1, 62.1, 69.5, 76.9, 84.2, 93.9, 101.2],
+    [22.9, 31.3, 36.8, 43.8, 48.9, 54.1, 59.2, 66.0, 71.1],
+    [13.0, 17.8, 20.9, 24.9, 27.8, 30.8, 33.7, 37.5, 40.4],
+    [7.4, 10.2, 12.0, 14.4, 16.1, 17.8, 19.5, 21.8, 23.5],
+    [3.9, 5.3, 6.2, 7.3, 8.2, 9.0, 9.9, 11.0, 11.8]
+  ]
+};
+
+const C_REF = {
+  "ที่อยู่อาศัยหนาแน่นน้อย": { range: "0.40 – 0.45", min: 0.40, max: 0.45, mean: 0.425 },
+  "ที่อยู่อาศัยหนาแน่นปานกลาง": { range: "0.50 – 0.55", min: 0.50, max: 0.55, mean: 0.525 },
+  "ที่อยู่อาศัยหนาแน่นสูง": { range: "0.55 – 0.60", min: 0.55, max: 0.60, mean: 0.575 },
+  "ย่านการค้า": { range: "0.50 – 0.70", min: 0.50, max: 0.70, mean: 0.60 },
+  "โรงเรียน – โรงพยาบาล": { range: "0.40 – 0.70", min: 0.40, max: 0.70, mean: 0.55 },
+  "ย่านอุตสาหกรรม": { range: "0.50 – 0.70", min: 0.50, max: 0.70, mean: 0.60 },
+  "สวนสาธารณะและสนามหญ้า": { range: "0.20 – 0.30", min: 0.20, max: 0.30, mean: 0.25 },
+  "พื้นที่เกษตรกรรม": { range: "0.20 – 0.30", min: 0.20, max: 0.30, mean: 0.25 },
+  "พื้นที่รกร้าง": { range: "0.10 – 0.30", min: 0.10, max: 0.30, mean: 0.20 }
+};
+
+const CHART_COLORS = [
+  "#1f77b4","#ff7f0e","#2ca02c","#d62728","#9467bd",
+  "#8c564b","#e377c2","#7f7f7f","#bcbd22"
+];
+
+let chart = null;
+let lastState = null;
+
+/* ========== INIT ========== */
+function init() {
+  const provSel = document.getElementById("province");
+  Object.keys(ALL_DATA).forEach(p => {
+    const opt = document.createElement("option");
+    opt.value = p; opt.textContent = p;
+    provSel.appendChild(opt);
+  });
+  provSel.value = "นครราชสีมา";
+
+  const landSel = document.getElementById("landType");
+  Object.keys(C_REF).forEach(k => {
+    const opt = document.createElement("option");
+    opt.value = k; opt.textContent = k;
+    landSel.appendChild(opt);
+  });
+  landSel.value = "พื้นที่เกษตรกรรม";
+
+  updateC();
+  recalc();
+}
+
+function resetDefaults() {
+  document.getElementById("province").value = "นครราชสีมา";
+  document.getElementById("landType").value = "พื้นที่เกษตรกรรม";
+  document.getElementById("cMode").value = "Mean";
+  document.getElementById("L").value = 25;
+  document.getElementById("S").value = 1000;
+  document.getElementById("A").value = 85;
+  updateC();
+  recalc();
+}
+
+function updateC() {
+  const land = document.getElementById("landType").value;
+  const mode = document.getElementById("cMode").value;
+  const info = C_REF[land] || C_REF["พื้นที่เกษตรกรรม"];
+  let c = info.mean;
+  if (mode === "Min") c = info.min;
+  if (mode === "Max") c = info.max;
+  document.getElementById("cRange").textContent = info.range;
+  document.getElementById("cDisplay").textContent = Number(c).toFixed(2);
+  // store current C on the display element for compute()
+  document.getElementById("cDisplay").dataset.c = c;
+  recalc();
+}
+
+/* ========== MATH ========== */
+function loglogInterp(t, times, vals) {
+  if (t <= times[0]) return vals[0];
+  if (t >= times[times.length - 1]) return vals[vals.length - 1];
+  for (let k = 0; k < times.length - 1; k++) {
+    if (times[k] <= t && t <= times[k + 1]) {
+      const logI = Math.log10(vals[k]) +
+        (Math.log10(vals[k + 1]) - Math.log10(vals[k])) *
+        (Math.log10(t) - Math.log10(times[k])) /
+        (Math.log10(times[k + 1]) - Math.log10(times[k]));
+      return Math.pow(10, logI);
+    }
+  }
+  return vals[vals.length - 1];
+}
+
+function compute() {
+  const province = document.getElementById("province").value;
+  const L = parseFloat(document.getElementById("L").value) || 25;
+  const S = parseFloat(document.getElementById("S").value) || 1000;
+  const A = parseFloat(document.getElementById("A").value) || 85;
+  const landType = document.getElementById("landType").value;
+  const cMode = document.getElementById("cMode").value;
+  const info = C_REF[landType] || C_REF["พื้นที่เกษตรกรรม"];
+
+  // C จากเกณฑ์ที่เลือกเท่านั้น (ไม่ให้กรอกเอง)
+  let C = info.mean;
+  if (cMode === "Min") C = info.min;
+  if (cMode === "Max") C = info.max;
+
+  const H = S !== 0 ? 1000.0 * L * (1.0 / S) : 0;
+  let tc = 0;
+  if (H > 0) {
+    tc = Math.pow((0.87 * Math.pow(L, 3)) / H, 0.385);
+  }
+  const tcMin = tc * 60;
+
+  // Time ผูกกับ Tc อัตโนมัติ (จำกัดช่วง 0.25–24)
+  let timeHr = tc;
+  if (timeHr < 0.25) timeHr = 0.25;
+  if (timeHr > 24) timeHr = 24;
+
+  const data = ALL_DATA[province];
+  const intensities = [];
+  const amounts = [];
+  const qs = [];
+  for (let i = 0; i < 9; i++) {
+    const col = data.map(row => row[i]);
+    const iv = loglogInterp(timeHr, TIMES, col);
+    intensities.push(iv);
+    amounts.push(iv * timeHr);
+    qs.push(0.278 * C * iv * A);
+  }
+
+  return {
+    province, timeHr, L, S, C, A, H, tc, tcMin,
+    landType, cMode, cRange: info.range,
+    intensities, amounts, qs, data
+  };
+}
+
+function recalc() {
+  const st = compute();
+  lastState = st;
+
+  // ผูกช่อง Time กับ Tc
+  document.getElementById("timeHr").value = st.timeHr.toFixed(4).replace(/\.?0+$/, "") || st.timeHr.toFixed(2);
+  document.getElementById("Hval").textContent = st.H.toFixed(2);
+  document.getElementById("Tcval").textContent = st.tc.toFixed(3);
+  document.getElementById("cDisplay").textContent = st.C.toFixed(2);
+
+  const tbody = document.getElementById("resultBody");
+  tbody.innerHTML = "";
+  for (let i = 0; i < 9; i++) {
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td class="rp">${RP_YEARS_TH[i]}</td>
+      <td>${st.intensities[i].toFixed(2)}</td>
+      <td>${st.amounts[i].toFixed(2)}</td>
+      <td class="q-val">${st.qs[i].toFixed(2)}</td>`;
+    tbody.appendChild(tr);
+  }
+
+  updateChart(st);
+}
+
+/* ========== CHART ========== */
+function updateChart(st) {
+  const ctx = document.getElementById("idfChart").getContext("2d");
+  const datasets = [];
+
+  // เส้น IDF หลัก
+  for (let j = 0; j < 9; j++) {
+    const ys = st.data.map(row => row[j]);
+    datasets.push({
+      label: RP_LABELS[j],
+      data: TIMES.map((t, i) => ({ x: t, y: ys[i] })),
+      borderColor: CHART_COLORS[j],
+      backgroundColor: CHART_COLORS[j],
+      borderWidth: 2,
+      pointRadius: 3.5,
+      pointHoverRadius: 5,
+      tension: 0.15,
+      showLine: true
+    });
+  }
+
+  // จุดเพชรที่ Time + เส้นประตัดแกน Y (จากซ้ายไปถึง Time)
+  for (let j = 0; j < 9; j++) {
+    const iv = st.intensities[j];
+    if (!(iv > 0)) continue;
+    // เส้นประแนวนอนจากแกน Y ไปถึง Time
+    datasets.push({
+      label: `_hline_${j}`,
+      data: [{ x: 0.2, y: iv }, { x: st.timeHr, y: iv }],
+      borderColor: CHART_COLORS[j],
+      borderWidth: 1.3,
+      borderDash: [5, 4],
+      pointRadius: 0,
+      showLine: true,
+      tension: 0
+    });
+    // จุดเพชรที่ (Time, I)
+    datasets.push({
+      label: `_pt_${j}`,
+      data: [{ x: st.timeHr, y: iv }],
+      borderColor: "#111",
+      backgroundColor: CHART_COLORS[j],
+      borderWidth: 1,
+      pointRadius: 5.5,
+      pointStyle: "rectRot",
+      showLine: false
+    });
+  }
+
+  if (chart) chart.destroy();
+
+  // plugin วาดป้าย I — จัดตำแหน่งด้วยพิกเซลจริง ไม่ให้กล่องป้ายทับกัน
+  const yLabelPlugin = {
+    id: "yIntensityLabels",
+    afterDatasetsDraw(c) {
+      const yScale = c.scales.y;
+      const xScale = c.scales.x;
+      if (!yScale || !xScale) return;
+      const ctx2 = c.ctx;
+
+      const labelH = 12;   // ความสูงกล่องป้าย
+      const gap = 3;       // ช่องว่างระหว่างป้าย
+      const step = labelH + gap;
+      const top = yScale.top + labelH / 2 + 1;
+      const bottom = yScale.bottom - labelH / 2 - 1;
+
+      // ค่ามากอยู่บน = pixel น้อย
+      const items = st.intensities
+        .map((iv, j) => ({
+          iv, j,
+          ideal: yScale.getPixelForValue(iv)
+        }))
+        .filter(o => o.iv > 0 && isFinite(o.ideal))
+        .sort((a, b) => a.ideal - b.ideal);
+      if (!items.length) return;
+
+      // 1) ดันลงทีละป้ายให้ห่างกันอย่างน้อย step พิกเซล
+      const ys = items.map(it => it.ideal);
+      for (let i = 1; i < ys.length; i++) {
+        if (ys[i] < ys[i - 1] + step) ys[i] = ys[i - 1] + step;
+      }
+      // 2) ถ้าล้นขอบล่าง เลื่อนทั้งชุดขึ้น
+      if (ys[ys.length - 1] > bottom) {
+        const shift = ys[ys.length - 1] - bottom;
+        for (let i = 0; i < ys.length; i++) ys[i] -= shift;
+      }
+      // 3) ดันขึ้นจากล่างถ้ายังชน
+      for (let i = ys.length - 2; i >= 0; i--) {
+        if (ys[i] > ys[i + 1] - step) ys[i] = ys[i + 1] - step;
+      }
+      // 4) ถ้ายังล้นขอบบน → กระจายเท่าๆ ในช่วงที่ใช้ได้ (การันตีไม่ซ้อน)
+      if (ys[0] < top || ys[ys.length - 1] > bottom) {
+        const n = ys.length;
+        const usable = Math.max(step, bottom - top);
+        if (n === 1) {
+          ys[0] = (top + bottom) / 2;
+        } else {
+          for (let i = 0; i < n; i++) {
+            ys[i] = top + (i / (n - 1)) * usable;
+          }
+        }
+      }
+
+      const xLeft = xScale.left + 2;
+      ctx2.save();
+      ctx2.font = "bold 9px Tahoma, Sarabun, sans-serif";
+      ctx2.textBaseline = "middle";
+      ctx2.textAlign = "left";
+
+      items.forEach((it, i) => {
+        const text = it.iv.toFixed(2);
+        const tw = ctx2.measureText(text).width;
+        const padX = 3;
+        const bh = labelH;
+        const bw = tw + padX * 2;
+        const by = ys[i];
+        const bx = xLeft;
+
+        ctx2.fillStyle = "rgba(255,255,255,0.95)";
+        ctx2.strokeStyle = CHART_COLORS[it.j];
+        ctx2.lineWidth = 1;
+        roundRect(ctx2, bx, by - bh / 2, bw, bh, 2);
+        ctx2.fill();
+        ctx2.stroke();
+
+        ctx2.fillStyle = CHART_COLORS[it.j];
+        ctx2.fillText(text, bx + padX, by);
+      });
+      ctx2.restore();
+    }
+  };
+
+  function roundRect(ctx2, x, y, w, h, r) {
+    ctx2.beginPath();
+    ctx2.moveTo(x + r, y);
+    ctx2.arcTo(x + w, y, x + w, y + h, r);
+    ctx2.arcTo(x + w, y + h, x, y + h, r);
+    ctx2.arcTo(x, y + h, x, y, r);
+    ctx2.arcTo(x, y, x + w, y, r);
+    ctx2.closePath();
+  }
+
+  chart = new Chart(ctx, {
+    type: "scatter",
+    data: { datasets },
+    plugins: [yLabelPlugin],
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      layout: {
+        padding: { left: 4, right: 10, top: 8, bottom: 6 }
+      },
+      scales: {
+        x: {
+          type: "logarithmic",
+          min: 0.2,
+          max: 30,
+          title: { display: true, text: "Time (hr)", font: { size: 13, weight: "600" } },
+          ticks: {
+            callback: v => {
+              const allowed = [0.25, 0.5, 0.75, 1, 2, 3, 6, 12, 24];
+              return allowed.includes(v) || Math.abs(Math.log10(v) - Math.round(Math.log10(v))) < 1e-6 ? v : "";
+            }
+          },
+          grid: { color: "rgba(0,0,0,0.06)" }
+        },
+        y: {
+          type: "logarithmic",
+          min: 1,
+          max: 400,
+          title: { display: true, text: "Intensity (mm/hr)", font: { size: 13, weight: "600" } },
+          grid: { color: "rgba(0,0,0,0.06)" }
+        }
+      },
+      plugins: {
+        title: {
+          display: true,
+          text: `IDF Curve – ${st.province}`,
+          font: { size: 15, weight: "700" },
+          color: "#1F4E79"
+        },
+        legend: {
+          position: "top",
+          labels: {
+            boxWidth: 12,
+            font: { size: 11 },
+            filter: (item) => !String(item.text).startsWith("_")
+          }
+        },
+        tooltip: {
+          filter: (item) => !String(item.dataset.label || "").startsWith("_"),
+          callbacks: {
+            label: ctx => `${ctx.dataset.label}: ${ctx.parsed.y.toFixed(2)} mm/hr @ ${ctx.parsed.x} hr`
+          }
+        },
+        annotation: {
+          annotations: {
+            timeLine: {
+              type: "line",
+              xMin: st.timeHr,
+              xMax: st.timeHr,
+              borderColor: "red",
+              borderWidth: 2.2,
+              borderDash: [6, 4],
+              label: {
+                display: true,
+                content: `Time = ${Number(st.timeHr.toFixed(3))} hr`,
+                position: "start",
+                backgroundColor: "rgba(220,38,38,0.85)",
+                color: "#fff",
+                font: { size: 10, weight: "600" }
+              }
+            }
+          }
+        }
+      }
+    }
+  });
+
+  // ล้าง HTML overlay เดิม (ใช้ canvas แทน)
+  const box = document.getElementById("chartYLabels");
+  if (box) box.innerHTML = "";
+}
+
+/* ========== REPORT (โครงเดียวกับ export_idf_report.py) ========== */
+function buildReportHTML(st) {
+  const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  // ท้ายกระดาษ: เส้นคั่น + ข้อความชิดขวา (รองรับเบราว์เซอร์ที่ @page footer ใช้ไม่ได้)
+  const footer = `<div class="page-footer">
+      <div class="page-footer-line"></div>
+      <div class="page-footer-text">ฝ่ายปรับปรุงบำรุงรักษา<br>ส่วนบริหารจัดการน้ำและบำรุงรักษา สชป.8</div>
+    </div>`;
+
+  let qRows = "";
+  for (let i = 0; i < 9; i++) {
+    const eq = `0.278 &times; ${st.C.toFixed(2)} &times; ${st.intensities[i].toFixed(2)} &times; ${st.A.toFixed(2)}`;
+    qRows += `<tr>
+      <td>รอบ ${RP_YEARS_TH[i]}</td>
+      <td>${st.intensities[i].toFixed(2)}</td>
+      <td>${eq}</td>
+      <td><strong>${st.qs[i].toFixed(2)}</strong></td>
+    </tr>`;
+  }
+
+  let summaryBlocks = "";
+  for (let i = 0; i < 9; i++) {
+    summaryBlocks += `
+    <table class="summary-block-table">
+      <tr>
+        <td class="col-label">จากกราฟความเข้มฝนที่รอบปีการเกิดซ้ำ ${RP_YEARS_TH[i]} ได้ค่า</td>
+        <td class="col-eq">I &nbsp;=</td>
+        <td class="col-val">${st.intensities[i].toFixed(2)}</td>
+        <td class="col-unit">มม./ชม.</td>
+      </tr>
+      <tr>
+        <td class="col-label">จะได้ปริมาณน้ำนองในรอบ ${RP_YEARS_TH[i]} &nbsp;เท่ากับ</td>
+        <td class="col-eq"></td>
+        <td class="col-val"><strong>${st.qs[i].toFixed(2)}</strong></td>
+        <td class="col-unit">ลบ.ม./วินาที</td>
+      </tr>
+    </table>`;
+  }
+
+  let stationRows = "";
+  for (let i = 0; i < TIMES.length; i++) {
+    let tds = "";
+    for (let j = 0; j < 9; j++) tds += `<td>${st.data[i][j].toFixed(1)}</td>`;
+    stationRows += `<tr><td><strong>${TIMES[i]}</strong></td>${tds}</tr>`;
+  }
+  const stationHeaders = RP_LABELS.map(r => `<th>${r}</th>`).join("");
+
+  let chartImg = "";
+  try {
+    const canvas = document.getElementById("idfChart");
+    chartImg = canvas.toDataURL("image/png");
+  } catch (e) {}
+
+  // โครงหน้าตรงกับ Python: page / landscape-section
+  return `
+  <!-- PAGE 1: ข้อมูลนำเข้า -->
+  <div class="page">
+    <div class="doc-title">รายงานการคำนวณความเข้มฝน IDF และปริมาณน้ำนอง</div>
+    <div class="doc-subtitle">ภาคตะวันออกเฉียงเหนือ | กรมชลประทาน (2544)</div>
+
+    <h2>ข้อมูลนำเข้า</h2>
+    <table class="input-table">
+      <thead>
+        <tr>
+          <th style="text-align:left; padding-left:8px;">รายการ</th>
+          <th>ค่า</th>
+          <th>หน่วย</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>สถานี / จังหวัด</td><td>${esc(st.province)}</td><td></td></tr>
+        <tr><td>Time / ระยะเวลาฝน</td><td>${st.timeHr.toFixed(2)}</td><td>ชม.</td></tr>
+        <tr><td>L ความยาวลำน้ำ</td><td>${st.L.toFixed(2)}</td><td>กม.</td></tr>
+        <tr><td>S ความลาดชัน</td><td>1 : ${st.S.toFixed(0)}</td><td></td></tr>
+        <tr><td>H ความแตกต่างระดับ (1000 &times; L &times; S)</td><td>${st.H.toFixed(2)}</td><td>ม.</td></tr>
+        <tr><td>C สัมประสิทธิ์การไหล</td><td>${st.C.toFixed(2)}</td><td></td></tr>
+        <tr><td>A พื้นที่ลุ่มน้ำ</td><td>${st.A.toFixed(2)}</td><td>ตร.กม.</td></tr>
+        <tr><td>Tc (คำนวณจากสูตร)</td><td>${st.tc.toFixed(2)} ชม. (${st.tcMin.toFixed(1)} นาที)</td><td></td></tr>
+      </tbody>
+    </table>
+
+    <h3>การเลือกใช้ค่าสัมประสิทธิ์การไหลน้ำท่า (C)</h3>
+    <table class="input-table">
+      <thead>
+        <tr>
+          <th style="text-align:left; padding-left:8px;">รายการ</th>
+          <th>ค่าที่เลือก / ข้อมูล</th>
+          <th>ช่วงค่า / หมายเหตุ</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>ลักษณะพื้นที่</td><td>${esc(st.landType)}</td><td>${esc(st.cRange)}</td></tr>
+        <tr><td>เกณฑ์ค่า C</td><td>${esc(st.cMode)}</td><td>เลือก Mean / Min / Max</td></tr>
+        <tr><td>ค่า C ที่ดึงได้</td><td>${st.C.toFixed(2)}</td><td>ดึงจากตารางสัมประสิทธิ์การไหลน้ำท่า</td></tr>
+      </tbody>
+    </table>
+    ${footer}
+  </div>
+
+  <!-- PAGE 2: สูตร + Tc -->
+  <div class="page">
+    <h2>รายละเอียดรายการคำนวณปริมาณน้ำนองสูงสุดโดยวิธี Rational Formula</h2>
+    <table class="formula-box">
+      <tr>
+        <td style="width:34%; font-weight:700;">จากสมการ Rational Formula :</td>
+        <td style="width:44%; font-weight:700;">Q = 0.278 &times; C &times; I &times; A</td>
+        <td style="width:22%;"></td>
+      </tr>
+      <tr>
+        <td>เมื่อ</td>
+        <td>Q = ปริมาณน้ำที่ใช้ในการออกแบบ</td>
+        <td>ลบ.ม. / วินาที</td>
+      </tr>
+      <tr>
+        <td></td>
+        <td>C = สัมประสิทธิ์การไหลน้ำท่า</td>
+        <td></td>
+      </tr>
+      <tr>
+        <td></td>
+        <td>I = ความเข้มฝนในช่วงเวลา และรอบปีการเกิดซ้ำที่ออกแบบ</td>
+        <td>มม. / ชม.</td>
+      </tr>
+      <tr class="sep">
+        <td></td>
+        <td>A = พื้นที่ลุ่มน้ำ</td>
+        <td>ตร.กม.</td>
+      </tr>
+      <tr class="top-pad">
+        <td style="font-weight:700;">โดยที่ ช่วงเวลาของความเข้มฝน :</td>
+        <td style="font-weight:700;">Tc = (0.87 &times; L<sup>3</sup> / H)<sup>0.385</sup></td>
+        <td></td>
+      </tr>
+      <tr>
+        <td>โดย</td>
+        <td>Tc = ช่วงเวลาของความเข้มฝน</td>
+        <td>ชม.</td>
+      </tr>
+      <tr>
+        <td></td>
+        <td>L = ความยาวลำน้ำสายใหญ่จากจุดออก ถึงจุดไกลสุดบนสันปันน้ำ</td>
+        <td>กม.</td>
+      </tr>
+      <tr>
+        <td></td>
+        <td>H = ความแตกต่างระดับ (H = 1000 &times; L &times; S)</td>
+        <td>ม.</td>
+      </tr>
+      <tr>
+        <td></td>
+        <td>S = ความลาดชันลำน้ำเฉลี่ยลำน้ำสายใหญ่</td>
+        <td></td>
+      </tr>
+    </table>
+
+    <h2>การหาค่าช่วงเวลาของความเข้มฝน (Tc) และความแตกต่างระดับ (H)</h2>
+    <table class="tc-table">
+      <tr>
+        <td style="width:46%;">ค่าความยาวลำน้ำ (L)</td>
+        <td style="width:30%;">= &nbsp;${st.L.toFixed(2)} &nbsp;กม.</td>
+        <td style="width:24%;"></td>
+      </tr>
+      <tr>
+        <td>ค่าความลาดชันลำน้ำเฉลี่ย (S)</td>
+        <td>= &nbsp;1 : ${st.S.toFixed(0)}</td>
+        <td></td>
+      </tr>
+      <tr>
+        <td>ค่าความแตกต่างระดับ (H = 1000 &times; L &times; S)</td>
+        <td>= &nbsp;1000 &times; ${st.L.toFixed(2)} &times; (1 / ${st.S.toFixed(0)})</td>
+        <td>= &nbsp;${st.H.toFixed(2)} &nbsp;ม.</td>
+      </tr>
+      <tr class="highlight">
+        <td>ได้ค่าช่วงเวลาของความเข้มฝน (Tc)</td>
+        <td>= &nbsp;${st.tc.toFixed(2)} &nbsp;ชม.</td>
+        <td>หรือ &nbsp;${st.tcMin.toFixed(1)} &nbsp;นาที</td>
+      </tr>
+    </table>
+    ${footer}
+  </div>
+
+  <!-- PAGE 3: กราฟ landscape -->
+  <div class="landscape-section">
+    <div class="landscape-chart-wrap">
+      ${chartImg ? `<img src="${chartImg}" alt="IDF Curve">` : "<p>ไม่สามารถฝังกราฟได้</p>"}
+    </div>
+    ${footer}
+  </div>
+
+  <!-- PAGE 4: ตาราง Q -->
+  <div class="page">
+    <h2>การคำนวณปริมาณน้ำนองสูงสุด (Q) ที่รอบปีการเกิดซ้ำต่างๆ โดยการแทนค่าในสูตร</h2>
+    <div class="param-line">
+      กำหนดค่า &nbsp;<strong>C = ${st.C.toFixed(2)}</strong> &nbsp;|&nbsp;
+      ค่า &nbsp;<strong>A = ${st.A.toFixed(2)}</strong> &nbsp;ตร.กม. &nbsp;|&nbsp;
+      เวลา &nbsp;<strong>Time = ${st.timeHr.toFixed(2)}</strong> &nbsp;ชม.
+    </div>
+    <table class="detail-table">
+      <thead>
+        <tr>
+          <th style="width:20%;">รอบปีการเกิดซ้ำ</th>
+          <th style="width:20%;">ค่าความเข้มฝน I (มม./ชม.)</th>
+          <th style="width:38%;">การแทนค่า Q = 0.278 &times; C &times; I &times; A</th>
+          <th style="width:22%;">ปริมาณน้ำนอง Q (ลบ.ม./วินาที)</th>
+        </tr>
+      </thead>
+      <tbody>${qRows}</tbody>
+    </table>
+    ${footer}
+  </div>
+
+  <!-- PAGE 5: สรุป -->
+  <div class="page">
+    <h2>สรุปผลการรายงาน</h2>
+    <div class="summary-narrative-list">${summaryBlocks}</div>
+    ${footer}
+  </div>
+
+  <!-- PAGE 6: เกณฑ์ออกแบบ -->
+  <div class="page">
+    <h2>เกณฑ์การเลือกรอบปีน้ำหลากเพื่อออกแบบอาคารหัวงาน</h2>
+    <div class="ref-table-caption">ตารางที่ 1 แสดงการเลือกปริมาณน้ำหลากเพื่อออกแบบอาคารหัวงาน</div>
+    <table class="ref-design-table">
+      <thead>
+        <tr>
+          <th style="width:24%;">รอบปีน้ำหลาก</th>
+          <th style="width:76%;">ใช้สำหรับอาคาร</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="col-rp">10 ปี</td>
+          <td class="col-structure">งานออกแบบ Coffer Dam เขื่อนขนาดกลาง</td>
+        </tr>
+        <tr>
+          <td class="col-rp">20 ปี</td>
+          <td class="col-structure">
+            ก. งานออกแบบ Coffer Dam เขื่อนขนาดใหญ่<br>
+            ข. งานออกแบบท่อระบายน้ำลอดถนน
+          </td>
+        </tr>
+        <tr>
+          <td class="col-rp">30 ปี</td>
+          <td class="col-structure">งานออกแบบฝายกึ่งถาวร</td>
+        </tr>
+        <tr>
+          <td class="col-rp">50 ปี</td>
+          <td class="col-structure">งานออกแบบอ่างเก็บน้ำขนาดเล็กและฝายถาวร</td>
+        </tr>
+        <tr>
+          <td class="col-rp">100 ปี</td>
+          <td class="col-structure">
+            ก. งานออกแบบประตูระบายน้ำ<br>
+            ข. งานออกแบบ Service Spillway เขื่อนขนาดใหญ่และขนาดกลาง
+          </td>
+        </tr>
+        <tr>
+          <td class="col-rp">500 ปี</td>
+          <td class="col-structure">งานออกแบบ Emergency Spillway ของ ปตร.และเขื่อนขนาดกลาง</td>
+        </tr>
+        <tr>
+          <td class="col-rp">1,000 ปี</td>
+          <td class="col-structure">งานออกแบบ Emergency Spillway ของเขื่อนขนาดใหญ่</td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="ref-table-source">ที่มา : คู่มืองานเขื่อนดินขนาดเล็กและฝาย , ปราโมทย์ ไม้กลัด , 1981</div>
+    ${footer}
+  </div>
+
+  <!-- PAGE 7: ตาราง Intensity -->
+  <div class="page">
+    <h2>ตารางข้อมูล Intensity (mm/hr) : ${esc(st.province)}</h2>
+    <table class="data-table">
+      <thead><tr><th>Time</th>${stationHeaders}</tr></thead>
+      <tbody>${stationRows}</tbody>
+    </table>
+    ${footer}
+  </div>`;
+}
+
+function openReportPreview() {
+  if (!lastState) recalc();
+  const bodyHtml = buildReportHTML(lastState);
+  // เปิดหน้าต่างใหม่ด้วย CSS แบบเดียวกับ export_idf_report.py เพื่อให้ PDF ใกล้เคียงต้นฉบับ
+  const win = window.open("", "_blank");
+  if (!win) {
+    // fallback ถ้า popup ถูกบล็อก
+    document.getElementById("reportPreviewBody").innerHTML = bodyHtml;
+    document.getElementById("report-root").innerHTML = bodyHtml;
+    document.getElementById("reportModal").classList.add("show");
+    return;
+  }
+  win.document.open();
+  win.document.write(buildStandaloneReportDocument(bodyHtml));
+  win.document.close();
+  // ให้โหลดฟอนต์/รูปเสร็จก่อนพิมพ์
+  setTimeout(() => {
+    try { win.focus(); win.print(); } catch (e) {}
+  }, 600);
+}
+
+function closeReportPreview() {
+  document.getElementById("reportModal").classList.remove("show");
+}
+
+document.getElementById("reportModal").addEventListener("click", e => {
+  if (e.target.id === "reportModal") closeReportPreview();
+});
+
+/** CSS + โครงเอกสารแบบเดียวกับ export_idf_report.py */
+function buildStandaloneReportDocument(bodyInner) {
+  // รายงานพิมพ์: ไม่ใช้ @page margin-box (ท้ายกระดาษซ้อน) · ตัดหน้าเปล่า · สีตารางติด
+  return `<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<title>IDF_Report_A4</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  @page {
+    size: A4 portrait;
+    margin: 16mm 14mm 12mm 16mm;
+  }
+  @page land {
+    size: A4 landscape;
+    margin: 10mm 10mm 10mm 10mm;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  body {
+    font-family: "Sarabun", "TH Sarabun New", Tahoma, sans-serif;
+    font-size: 15pt;
+    line-height: 1.28;
+    color: #1e293b;
+    margin: 0;
+    padding: 0;
+    background: #fff;
+  }
+
+  /* หนึ่งหน้า = หนึ่งบล็อก ไม่บังคับความสูง → ไม่เกิดหน้าเปล่า */
+  .page {
+    min-height: 262mm; /* ดัน footer ชิดล่างเมื่อเนื้อหาสั้น */
+    display: flex;
+    flex-direction: column;
+    break-after: page;
+    page-break-after: always;
+  }
+  .page:last-child {
+    break-after: auto;
+    page-break-after: auto;
+  }
+
+  .landscape-section {
+    page: land;
+    min-height: 190mm;
+    height: 190mm;
+    display: flex;
+    flex-direction: column;
+    break-after: page;
+    page-break-after: always;
+    overflow: hidden;
+  }
+
+  .doc-title {
+    text-align: center;
+    font-size: 18pt;
+    font-weight: 700;
+    color: #1F4E79;
+    margin: 0 0 2px 0;
+  }
+  .doc-subtitle {
+    text-align: center;
+    font-size: 14pt;
+    color: #334155;
+    margin: 0 0 8px 0;
+  }
+  h2 {
+    font-size: 15pt;
+    font-weight: 700;
+    color: #1F4E79;
+    border-bottom: 1.5px solid #1F4E79;
+    padding-bottom: 2px;
+    margin: 8px 0 6px 0;
+  }
+  h3 {
+    font-size: 14pt;
+    font-weight: 700;
+    color: #2E5B88;
+    margin: 8px 0 4px 0;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 6px;
+    font-size: 14pt;
+  }
+  th, td {
+    border: 1px solid #64748b;
+    padding: 3px 6px;
+    text-align: center;
+    vertical-align: middle;
+  }
+
+  .input-table th {
+    background: #1F4E79 !important;
+    color: #fff !important;
+    font-weight: 700;
+  }
+  .input-table td { background: #FFF8E7 !important; }
+  .input-table td:first-child {
+    text-align: left;
+    padding-left: 8px;
+    width: 55%;
+  }
+
+  .formula-box {
+    width: 100%;
+    border: 1px solid #94a3b8;
+    background: #f8fafc !important;
+  }
+  .formula-box td {
+    border: none;
+    text-align: left;
+    padding: 2px 7px;
+    background: transparent !important;
+  }
+  .formula-box tr.sep td { border-bottom: 1px solid #94a3b8; }
+
+  .tc-table td {
+    text-align: left;
+    padding: 3px 7px;
+    background: #FFFDF7 !important;
+    border: 1px solid #94a3b8;
+  }
+  .tc-table tr.highlight td {
+    background: #FEF3C7 !important;
+    font-weight: 700;
+  }
+
+  .detail-table th {
+    background: #1F4E79 !important;
+    color: #fff !important;
+    font-weight: 700;
+  }
+  .detail-table tbody tr:nth-child(even) td {
+    background: #F0F5FA !important;
+  }
+
+  .data-table th {
+    background: #1F4E79 !important;
+    color: #fff !important;
+  }
+  .data-table tbody tr:nth-child(even) td {
+    background: #F0F5FA !important;
+  }
+
+  .param-line { font-size: 14pt; margin: 2px 0 6px 0; }
+
+  .summary-block-table {
+    width: 96%;
+    border-collapse: collapse;
+    margin-bottom: 5px;
+    font-size: 14pt;
+    page-break-inside: avoid;
+  }
+  .summary-block-table td { border: none; padding: 1px 4px; }
+  .summary-block-table td.col-label { text-align: left; width: 55%; }
+  .summary-block-table td.col-eq { text-align: left; width: 8%; }
+  .summary-block-table td.col-val { text-align: right; padding-right: 12px; width: 17%; }
+  .summary-block-table td.col-unit { text-align: left; width: 20%; }
+
+  .ref-table-caption {
+    text-align: center;
+    font-size: 15pt;
+    font-weight: 700;
+    color: #1F4E79;
+    margin: 6px 0;
+  }
+  .ref-design-table th {
+    background: #1F4E79 !important;
+    color: #fff !important;
+    font-weight: 700;
+    padding: 5px 8px;
+  }
+  .ref-design-table td { padding: 5px 10px; text-align: left; }
+  .ref-design-table td.col-rp { text-align: center; width: 24%; font-weight: 700; }
+  .ref-design-table tbody tr:nth-child(even) td { background: #F8FAFC !important; }
+  .ref-table-source {
+    text-align: center;
+    font-size: 13pt;
+    color: #334155;
+    margin-top: 6px;
+  }
+
+  .landscape-chart-wrap {
+    width: 100%;
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .landscape-chart-wrap img {
+    max-width: 100%;
+    max-height: 165mm; /* เหลือที่ให้ footer อยู่หน้าเดียวกัน */
+    width: auto;
+    height: auto;
+    object-fit: contain;
+  }
+
+  /* ท้ายกระดาษ — ชิดล่างสุด ไม่หลุดหน้าใหม่ */
+  .page-footer {
+    margin-top: auto;
+    margin-bottom: 0;
+    padding-top: 3mm;
+    padding-bottom: 0;
+    flex: 0 0 auto;
+    page-break-inside: avoid;
+    break-inside: avoid;
+    page-break-before: avoid;
+    break-before: avoid;
+  }
+  .page-footer-line {
+    border-top: 1.5px solid #1e293b;
+    width: 100%;
+  }
+  .page-footer-text {
+    padding-top: 1mm;
+    font-size: 12pt;
+    line-height: 1.15;
+    text-align: right;
+    color: #1e293b;
+  }
+  .landscape-section .page-footer {
+    padding-top: 2mm;
+  }
+  .landscape-section .page-footer-text {
+    font-size: 11pt;
+  }
+
+  .no-print-bar {
+    position: sticky; top: 0; z-index: 99;
+    background: #1F4E79; color: #fff;
+    padding: 10px 16px;
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 14px;
+  }
+  .no-print-bar button {
+    background: #10b981; color: #fff; border: none;
+    padding: 8px 14px; border-radius: 6px; font-weight: 700;
+    cursor: pointer; font-family: inherit;
+  }
+  .no-print-bar .hint { font-size: 12px; opacity: 0.9; margin-left: 10px; }
+
+  @media print {
+    .no-print-bar { display: none !important; }
+  }
+</style>
+</head>
+<body>
+  <div class="no-print-bar">
+    <div>
+      <strong>รายงาน IDF</strong>
+      <span class="hint">พิมพ์: เปิด Background graphics · Margins = Default · Save as PDF</span>
+    </div>
+    <button onclick="window.print()">พิมพ์ / Save as PDF</button>
+  </div>
+  ${bodyInner}
+</body>
+</html>`;
+}
+
+
+init();
+</script>
+</body>
+</html>
