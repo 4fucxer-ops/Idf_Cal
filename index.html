@@ -83,6 +83,28 @@
   }
   .btn-secondary:hover { background: rgba(255,255,255,0.25); }
 
+  .footer-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 12px;
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.3);
+    border-radius: 8px;
+    color: #fff;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    user-select: none;
+  }
+  .footer-toggle:hover { background: rgba(255,255,255,0.22); }
+  .footer-toggle input {
+    width: 16px;
+    height: 16px;
+    accent-color: #10b981;
+    cursor: pointer;
+  }
+
   .layout {
     display: grid;
     grid-template-columns: 340px 1fr;
@@ -417,6 +439,10 @@
     <div class="sub">ภาคตะวันออกเฉียงเหนือ | กรมชลประทาน (2544)</div>
   </div>
   <div class="header-actions">
+    <label class="footer-toggle" title="เปิด/ปิดข้อความท้ายกระดาษในรายงาน PDF">
+      <input type="checkbox" id="showFooter" checked>
+      <span>ท้ายกระดาษ</span>
+    </label>
     <button class="btn btn-secondary" onclick="resetDefaults()">รีเซ็ตค่าเริ่มต้น</button>
     <button class="btn btn-export" onclick="openReportPreview()">ส่งออกรายงาน PDF</button>
   </div>
@@ -646,6 +672,8 @@ function resetDefaults() {
   document.getElementById("L").value = 25;
   document.getElementById("S").value = 1000;
   document.getElementById("A").value = 85;
+  const footerChk = document.getElementById("showFooter");
+  if (footerChk) footerChk.checked = true;
   updateC();
   recalc();
 }
@@ -977,11 +1005,14 @@ function updateChart(st) {
 /* ========== REPORT (โครงเดียวกับ export_idf_report.py) ========== */
 function buildReportHTML(st) {
   const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
-  // ท้ายกระดาษ: เส้นคั่น + ข้อความชิดขวา (รองรับเบราว์เซอร์ที่ @page footer ใช้ไม่ได้)
-  const footer = `<div class="page-footer">
+  // ท้ายกระดาษ: เปิด/ปิดได้จาก checkbox #showFooter
+  const showFooter = document.getElementById("showFooter")?.checked !== false;
+  const footer = showFooter
+    ? `<div class="page-footer">
       <div class="page-footer-line"></div>
       <div class="page-footer-text">ฝ่ายปรับปรุงบำรุงรักษา<br>ส่วนบริหารจัดการน้ำและบำรุงรักษา สชป.8</div>
-    </div>`;
+    </div>`
+    : "";
 
   let qRows = "";
   for (let i = 0; i < 9; i++) {
